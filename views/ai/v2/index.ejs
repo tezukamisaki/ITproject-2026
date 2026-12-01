@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI質問アプリ V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <h1 class="text-lg sm:text-xl font-bold text-slate-900">AI質問アプリ V2</h1>
+      <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+        直近<%= contextTurnLimit %>往復の文脈保持 / 最大<%= displayTurnLimit %>往復表示
+      </span>
+    </div>
+    <button
+      id="newChatBtn"
+      type="button"
+      class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 transition cursor-pointer"
+    >
+      ＋ 新しい会話
+    </button>
+  </header>
+
+  <!-- メインレイアウト -->
+  <div class="flex-1 max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 p-4">
+    <!-- 左サイドバー：会話一覧 -->
+    <aside class="md:col-span-4 lg:col-span-3 bg-white rounded-xl border border-slate-200 p-4 flex flex-col max-h-[82vh]">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-700">会話履歴一覧</h2>
+        <span id="conversationCount" class="text-xs text-slate-400">0件</span>
+      </div>
+      <div id="conversationList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <p class="text-xs text-slate-400 py-4 text-center">読み込み中...</p>
+      </div>
+    </aside>
+
+    <!-- 右メインエリア：チャット履歴 + 送信フォーム -->
+    <main class="md:col-span-8 lg:col-span-9 bg-white rounded-xl border border-slate-200 flex flex-col max-h-[82vh]">
+      <!-- 会話タイトルバー -->
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="currentConversationTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">
+          会話を選択するか「新しい会話」を押してください
+        </h2>
+        <span id="currentConversationIdBadge" class="text-xs text-slate-400"></span>
+      </div>
+
+      <!-- エラーバナー -->
+      <div
+        id="errorBanner"
+        class="hidden mx-5 mt-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-xs sm:text-sm text-red-700"
+      ></div>
+
+      <!-- メッセージ履歴表示領域 -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50">
+        <div class="text-center text-sm text-slate-400 py-16">
+          質問を入力して送信すると、ここに会話履歴が表示されます。
+        </div>
+      </div>
+
+      <!-- 質問送信フォーム -->
+      <form id="chatForm" class="p-4 border-t border-slate-200 bg-white rounded-b-xl">
+        <div class="flex flex-col gap-2">
+          <textarea
+            id="questionInput"
+            rows="3"
+            maxlength="<%= maxQuestionLength %>"
+            placeholder="AIへの質問を入力してください（Enterで改行、送信ボタンで送信）"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+          ></textarea>
+          <div class="flex items-center justify-between">
+            <span id="charCounter" class="text-xs text-slate-400">0 / <%= maxQuestionLength %>文字</span>
+            <button
+              id="sendBtn"
+              type="submit"
+              class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+            >
+              送信する
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/ai/v2/ai_v2.js" defer></script>
+</body>
+</html>
