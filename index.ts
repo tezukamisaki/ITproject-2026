@@ -1,10 +1,13 @@
 import express, { Request, Response } from 'express';
+import http from 'http';
 import path from 'path';
 import { pool } from './db';
 import { aiV2ApiRouter, aiV2PageRouter } from './src/apps/ai/v2/aiV2Router';
+import { chatApiRouter, chatPageRouter } from './src/apps/chat/chatRouter';
+import { attachChatSocket } from './src/apps/chat/chatSocket';
 
 const app = express(); // Expressアプリケーションを作成
-const port: number = 3000; // ローカルで使用するポート番号
+const port: number = Number(process.env.PORT) || 3000; // ローカルで使用するポート番号
 
 app.get('/api/db-check', async (_req, res) => {
   try {
@@ -41,9 +44,16 @@ app.get('/', (req: Request, res: Response): void => {
 app.use('/ai/v2', aiV2PageRouter);
 app.use('/api/ai/v2', aiV2ApiRouter);
 
+// チャットアプリ
+app.use('/chat', chatPageRouter);
+app.use('/api/chat', chatApiRouter);
+
 // ------------------------------
-// サーバー起動
+// サーバー起動（HTTP + Socket.IO）
 // ------------------------------
-app.listen(port, (): void => {
+const httpServer = http.createServer(app);
+attachChatSocket(httpServer);
+
+httpServer.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });
