@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>チャット v2 - ルーム一覧</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fa;
+      color: #222;
+    }
+    .container {
+      max-width: 760px;
+      margin: 24px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      padding: 16px 20px;
+      background: #1f2937;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #374151;
+    }
+    .v1-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .error-banner {
+      display: none;
+      padding: 10px 16px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #fecaca;
+    }
+    .error-banner.visible {
+      display: block;
+    }
+    .success-banner {
+      display: none;
+      padding: 10px 16px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #bbf7d0;
+    }
+    .success-banner.visible {
+      display: block;
+    }
+    .section {
+      padding: 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .section:last-child {
+      border-bottom: none;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: #111827;
+    }
+    .create-form {
+      display: grid;
+      grid-template-columns: 1fr 180px 140px auto;
+      gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .create-form {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 0.9rem;
+    }
+    .btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-full {
+      background: #9ca3af;
+      color: #fff;
+      cursor: not-allowed;
+    }
+    .room-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .room-card {
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #f9fafb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .room-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .room-title {
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .room-meta {
+      font-size: 0.82rem;
+      color: #4b5563;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lock-tag {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .seat-tag {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .seat-tag.full {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .empty-state {
+      color: #6b7280;
+      font-size: 0.9rem;
+      padding: 12px 0;
+    }
+    .admin-details {
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+    .admin-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #374151;
+    }
+    .admin-bar {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .admin-bar input {
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: 240px;
+    }
+  </style>
+</head>
+<body>
+  <main
+    class="container"
+    id="chatV2Lobby"
+    data-max-rooms="<%= maxRooms %>"
+    data-max-seats="<%= maxSeats %>"
+    data-min-password-length="<%= minPasswordLength %>"
+    data-max-password-length="<%= maxPasswordLength %>"
+    data-min-duration="<%= minDurationMinutes %>"
+    data-max-duration="<%= maxDurationMinutes %>"
+  >
+    <header class="header">
+      <h1>チャット v2（ルーム一覧）</h1>
+      <div class="header-meta">
+        <span id="roomCountBadge" class="badge">開催中: <%= rooms.length %> / <%= maxRooms %>部屋</span>
+        <a href="/chat" class="v1-link">v1全体チャットへ</a>
+      </div>
+    </header>
+
+    <div
+      id="errorBanner"
+      class="error-banner <%= initialError ? 'visible' : '' %>"
+      role="alert"
+    ><%= initialError || '' %></div>
+    <div id="successBanner" class="success-banner" role="status"></div>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>新規ルーム作成（上限 <%= maxRooms %>部屋・各<%= maxSeats %>席）</h2>
+      </div>
+      <form id="createRoomForm" class="create-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="roomName">ルーム名（必須・<%= maxRoomNameLength %>文字以内）</label>
+          <input
+            id="roomName"
+            name="name"
+            type="text"
+            maxlength="<%= maxRoomNameLength %>"
+            placeholder="例: 1班ディスカッション"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="roomPassword">パスワード（必須・<%= minPasswordLength %>〜<%= maxPasswordLength %>文字）</label>
+          <input
+            id="roomPassword"
+            name="password"
+            type="password"
+            minlength="<%= minPasswordLength %>"
+            maxlength="<%= maxPasswordLength %>"
+            placeholder="共有用パスワード"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="durationMinutes">維持時間（<%= minDurationMinutes %>〜<%= maxDurationMinutes %>分）</label>
+          <input
+            id="durationMinutes"
+            name="durationMinutes"
+            type="number"
+            min="<%= minDurationMinutes %>"
+            max="<%= maxDurationMinutes %>"
+            step="1"
+            value="15"
+            required
+          />
+        </div>
+        <button id="createButton" type="submit" class="btn">作成する</button>
+      </form>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>開催中のルーム一覧</h2>
+        <button id="refreshButton" type="button" class="btn btn-secondary">一覧を更新</button>
+      </div>
+      <ul id="roomList" class="room-list">
+        <% if (rooms.length === 0) { %>
+          <li class="empty-state">現在開催中のルームはありません。上のフォームから作成できます。</li>
+        <% } else { %>
+          <% rooms.forEach(function(room) { %>
+            <% const isFull = room.seatedCount >= maxSeats; %>
+            <li class="room-card" data-room-id="<%= room.id %>" data-expires-at="<%= room.expiresAt %>">
+              <div>
+                <div class="room-title">
+                  <span><%= room.name %></span>
+                  <span class="lock-tag">パスワード必須</span>
+                  <span class="seat-tag <%= isFull ? 'full' : '' %>">
+                    <%= isFull ? '満席' : '着席' %>: <%= room.seatedCount %> / <%= maxSeats %>人
+                  </span>
+                </div>
+                <div class="room-meta">
+                  <span>維持時間: <%= room.durationMinutes %>分</span>
+                  <span class="remaining-time">残り時間計算中...</span>
+                </div>
+              </div>
+              <div class="room-actions">
+                <% if (isFull) { %>
+                  <button type="button" class="btn btn-full" disabled>満席（<%= maxSeats %>/<%= maxSeats %>）</button>
+                <% } else { %>
+                  <a href="/chat/v2/rooms/<%= room.id %>" class="btn">入室する</a>
+                <% } %>
+                <button
+                  type="button"
+                  class="btn btn-danger admin-close-btn"
+                  data-room-id="<%= room.id %>"
+                  data-room-name="<%= room.name %>"
+                >強制終了</button>
+              </div>
+            </li>
+          <% }); %>
+        <% } %>
+      </ul>
+    </section>
+
+    <section class="section">
+      <details class="admin-details">
+        <summary>管理者操作（ルーム強制終了）</summary>
+        <div class="admin-bar">
+          <label for="adminKeyInput">管理者キー:</label>
+          <input
+            id="adminKeyInput"
+            type="password"
+            placeholder="CHAT_V2_ADMIN_KEY を入力"
+            autocomplete="off"
+          />
+          <span>入力後に上の各ルーム「強制終了」ボタンを押すと即時終了できます。</span>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="/js/chat_v2_lobby.js"></script>
+</body>
+</html>

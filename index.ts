@@ -5,6 +5,8 @@ import { pool } from './db';
 import { aiV2ApiRouter, aiV2PageRouter } from './src/apps/ai/v2/aiV2Router';
 import { chatApiRouter, chatPageRouter } from './src/apps/chat/chatRouter';
 import { attachChatSocket } from './src/apps/chat/chatSocket';
+import { chatV2ApiRouter, chatV2PageRouter } from './src/apps/chat_v2/chatV2Router';
+import { attachChatV2Socket } from './src/apps/chat_v2/chatV2Socket';
 
 const app = express(); // Expressアプリケーションを作成
 const port: number = Number(process.env.PORT) || 3000; // ローカルで使用するポート番号
@@ -48,11 +50,16 @@ app.use('/api/ai/v2', aiV2ApiRouter);
 app.use('/chat', chatPageRouter);
 app.use('/api/chat', chatApiRouter);
 
+// チャットアプリ V2
+app.use('/chat/v2', chatV2PageRouter);
+app.use('/api/chat/v2', chatV2ApiRouter);
+
 // ------------------------------
 // サーバー起動（HTTP + Socket.IO）
 // ------------------------------
 const httpServer = http.createServer(app);
 attachChatSocket(httpServer);
+attachChatV2Socket(httpServer);
 
 httpServer.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
